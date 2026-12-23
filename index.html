@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hero City</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Hero City: a small learning game for young children. Counting to 50, letters, first words, spoken English and good manners. No ads, no login, nothing collected.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hero City">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5d64d8">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="app" aria-label="Hero City learning game"></main>
+<noscript>Hero City needs JavaScript to run.</noscript>
+<script src="art.js"></script>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="mithu.js"></script>
+<script src="maths.js"></script>
+<script src="reading.js"></script>
+<script src="talk.js"></script>
+<script src="extras.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
+</script>
+</body>
+</html>
