@@ -3,8 +3,8 @@
   'use strict';
   const { $, $$, rnd, pick, shuffle, word, hword, Cap, F, V, X, UI, L, save, today } = H, S = H.S, D = DATA;
   const pp = n => n === 'hero' ? ART.hero(S().hero, 'stand') : ART.pic(n);
-  const TONE = { papa: .82, bhaiya: .78, mummy: 1.18, f: 1.42 };
-  const talk = (scene, cls, who, desk) => UI.show({ scene, tone: TONE[who] || TONE[who[0]], cls: 'talk ' + cls, html: `<div class="cast"><div class="actor">${ART.pic(who)}</div><div class="bub"><p></p></div></div><div class="desk">${desk || ''}</div>` });
+  const WHO = { papa: 'm', bhaiya: 'm', mummy: 'w', f: 'kid' };
+  const talk = (scene, cls, who, desk) => UI.show({ scene, who: WHO[who] || WHO[who[0]], cls: 'talk ' + cls, html: `<div class="cast"><div class="actor">${ART.pic(who)}</div><div class="bub"><p></p></div></div><div class="desk">${desk || ''}</div>` });
   const says = (t) => { const p = $('.bub p'); if (p) { p.textContent = F(t); UI.zap($('.bub'), 'hop'); UI.zap($('.actor'), 'nod'); } };
   /* n taps on one thing, counted out loud */
   const taps = (el, n, each, line) => new Promise(r => { let c = 0; el.onclick = () => { if (c >= n) return; c++; UI.zap(el, 'press'); each(c); UI.count(c); if (line) UI.last = line; UI.hint(el); if (c === n) { el.onclick = null; UI.last = null; UI.hint(null); setTimeout(r, 750); } }; });
@@ -14,7 +14,7 @@
   GAMES.egg = { zone: 'fam', pic: 'egg', bg: '#ffd98a', en: 'Egg with {papaFull}', hi: '{papaFull} के साथ अंडा', async run() {
     const s = S(), E = [['boiled', 'a boiled egg'], ['omelette', 'an omelette'], ['halffry', 'a half fry']];
     talk('kitchen', 'eggg', 'papa', '<div class="ctl"></div>'); UI.dots(0, 4); says('Egg time!'); const desk = $('.desk'); let mine;
-    await new Promise(r => { const c = $('.ctl'); c.innerHTML = E.map((e, i) => UI.tile(ART.pic(e[0]), '', e[1], `data-i="${i}"`)).join(''); UI.fit(c, 1, 230); c.onclick = e => { const b = e.target.closest('.tile'); if (!b) return; mine = E[+b.dataset.i]; b.classList.add('yes'); X.good(); c.onclick = null; UI.lock(); r(); }; UI.ask('Good morning, {hero}! Which egg do you want?', 'सुप्रभात, {hero}! कौन सा अंडा खाओगे?', $('.tile', c), !s.seen.egg); }); s.seen.egg = 1; await UI.wait(500); UI.free(); UI.dots(1, 4);
+    await new Promise(r => { const c = $('.ctl'); c.innerHTML = E.map((e, i) => UI.tile(ART.pic(e[0]), '', e[1], `data-i="${i}"`)).join(''); UI.fit(c, 1, 230); c.onclick = e => { const b = e.target.closest('.tile'); if (!b) return; mine = E[+b.dataset.i]; b.classList.add('yes'); X.good(); c.onclick = null; UI.lock(); r(); }; UI.ask('Good morning, {hero}! Which egg do you want?', 'गुड मॉर्निंग, {hero}! कौन सा अंडा खाओगे?', $('.tile', c), !s.seen.egg); }); s.seen.egg = 1; await UI.wait(500); UI.free(); UI.dots(1, 4);
     await UI.turn(`I want ${mine[1]}, please.`, 'मुझे अंडा चाहिए, प्लीज़।', desk); says('Coming up!'); UI.dots(2, 4);
     desk.innerHTML = `<button class="tile card eggy" aria-label="egg">${ART.pic('egg')}<span class="crk"></span></button>`; const eg = $('.eggy'), q = ['Tap the egg three times. Crack, crack, crack!', 'अंडे पर तीन बार टैप करो!']; UI.ask(q[0], q[1], eg, true); await taps(eg, 3, c => { X.crack(); eg.dataset.c = c; }, q);
     desk.innerHTML = `<button class="tile card plate" aria-label="your egg">${ART.pic('dish', 'dish')}${ART.pic(mine[0], 'food')}</button>`; X.star(); const pl = $('.plate'), q2 = ['Yum! Eat it up. Four bites!', 'वाह! खा जाओ। चार बार!']; says('Eat well!'); UI.dots(3, 4); UI.ask(q2[0], q2[1], pl); await taps(pl, 4, c => { X.pop(c * 4); pl.dataset.c = c; }, q2);
@@ -39,7 +39,7 @@
         k++; UI.zap(b2, 'press'); if (t === 'pot') { UI.zap(pot, 'stir'); X.whoosh(); } else { t === 'milk' ? X.pour() : X.pop(k * 2); bits.insertAdjacentHTML('beforeend', `<i class="b-${t}" style="--x:${rnd(18, 78)}%;--y:${rnd(0, 60)}%">${t === 'milk' || t === 'rice' || t === 'sugar' ? '' : ART.pic(t)}</i>`); if (t === 'milk') pot.classList.add('milky'); } if (n > 1) UI.count(k); UI.hint(el); if (k === n) { desk.onclick = null; UI.last = null; UI.hint(null); await UI.wait(850); r(); } }; });
       s.seen.kheer = 1; if (i % 2) { const y = UI.yes(); await UI.tell(y[0], y[1], true); }
     }
-    L.grade('kheer', miss < 3, 3, 2); desk.innerHTML = `<div class="tile card plate">${ART.pic('kheer')}</div>`; X.star(); says('Kheer is ready!'); await UI.tell('The kheer is ready!', 'खीर तैयार है!', true); await UI.turn('Yummy! Thank you, {mummy}!', 'स्वादिष्ट! थैंक यू, {mummy}!', desk); App.win('kheer');
+    L.grade('kheer', miss < 3, 3, 2); desk.innerHTML = `<div class="tile card plate">${ART.pic('kheer')}</div>`; X.star(); says('Kheer is ready!'); await UI.tell('The kheer is ready!', 'खीर तैयार है!', true); await UI.turn('Yummy! Thank you, {mummy}!', 'मज़ा आ गया! थैंक यू, {mummy}!', desk); App.win('kheer');
   } };
 
   /* ---------- Sentence train ---------- */
@@ -69,7 +69,7 @@
       desk.classList.add('paying'); desk.innerHTML = `<div class="pay"><div class="price">₹<b>${price}</b></div><div class="frame coins">${Array(10).fill('<i></i>').join('')}</div></div><div class="ctl two"><button class="tile coinb" aria-label="one coin">${ART.pic('coin')}</button><button class="tile done" aria-label="Done">${ART.pic('thumb')}</button></div>`; const cn = $('.coinb'), dn = $('.done'), cell = $$('.coins i'); UI.fit($('.ctl'), 1, 200); let k = 0; const q = [`${Cap(word(price))} rupees, please. Count the coins!`, `${hword(price)} रुपये दो। सिक्के गिनो!`]; UI.ask(q[0], q[1], cn);
       await new Promise(r => { cn.onclick = () => { if (k >= Math.min(10, price + 2)) { X.hmm(); UI.hint(dn); UI.point(dn); return; } cell[k].innerHTML = ART.pic('coin'); cell[k].className = 'on'; k++; X.coin(); UI.count(k); if (k === price) UI.zap(dn, 'glow'); UI.hint(k >= price ? dn : cn); };
         dn.onclick = async () => { if (k === price) { X.good(); UI.last = null; UI.hint(null); return r(); } first = false; X.hmm(); if (k < price) { UI.tell(`You gave ${word(k)}. ${Cap(word(price - k))} more, please.`, `तुमने ${hword(k)} दिए। ${hword(price - k)} और दो।`); UI.hint(cn); return; } const x = k - price; while (k > price) { k--; cell[k].innerHTML = ''; cell[k].className = ''; } X.back(); UI.tell(`${Cap(word(x))} too many! Here, take ${x > 1 ? 'them' : 'it'} back.`, `${hword(x)} ज़्यादा है! यह वापस लो।`); UI.hint(dn); }; });
-      L.grade('shop', first, 2, 3); UI.lock(); desk.classList.remove('paying'); desk.innerHTML = `<div class="tile card plate">${ART.pic(mine[0] === 'milk' ? 'milk' : 'juice')}</div>`; X.pour(); says('Here you go!'); await UI.tell(`Here is ${mine[1]}!`, 'यह लो!', true); UI.free(); await UI.turn('Thank you, bhaiya!', 'धन्यवाद, भैया!', desk); says('You are welcome!'); await UI.tell('You are welcome! Come again.', 'आपका स्वागत है! फिर आना।', true);
+      L.grade('shop', first, 2, 3); UI.lock(); desk.classList.remove('paying'); desk.innerHTML = `<div class="tile card plate">${ART.pic(mine[0] === 'milk' ? 'milk' : 'juice')}</div>`; X.pour(); says('Here you go!'); await UI.tell(`Here is ${mine[1]}!`, 'यह लो!', true); UI.free(); await UI.turn('Thank you, bhaiya!', 'थैंक यू, भैया!', desk); says('You are welcome!'); await UI.tell('You are welcome! Come again.', 'आपका स्वागत है! फिर आना।', true);
     } App.win('shop');
   } };
 

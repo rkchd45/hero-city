@@ -80,7 +80,7 @@
           if (n !== all[done]) { miss++; X.hmm(); UI.zap(b, 'wig'); UI.tell(`That is ${word(n)}. ${done ? `What comes after ${word(all[done - 1])}? ` : ''}Find ${word(all[done])}.`, `यह ${hword(n)} है। ${hword(all[done])} ढूँढो।`); if (miss % 2 === 0) UI.point(at()); return; }
           b.classList.add('off'); done++; X.pop(24 - done); UI.zap(ship, 'shake'); tank.style.height = done / all.length * 100 + '%'; strip();
           if (done === all.length || !leg.includes(all[done])) { box.onclick = null; await UI.count(n); if (b.isConnected) r(); return; }
-          const l = line(); UI.last = l; UI.cap(l[0], l[1]); UI.hint(at()); UI.count(n).then(v => { if (v && lv < 1 && b.isConnected) V.speak(word(all[done]) + '?', 'en'); });
+          const l = line(); UI.last = l; UI.cap(l[0], l[1]); UI.hint(at()); UI.count(n).then(v => { if (v && lv < 1 && b.isConnected) V.speak(word(all[done]) + '?', 'en', 1.1); });
         }; });
       }
       seq.innerHTML = '<b class="q">0</b>'; box.className = 'nums one'; box.style = ''; box.innerHTML = `<button class="big red" aria-label="Blast off">${ART.pic('rocket')}</button>`;
@@ -100,7 +100,7 @@
       const n = [0, 1, 2, 3].map(k => from + k * st), gap = lv ? rnd(i ? 0 : 1, 3) : rnd(2, 3), ans = n[gap]; UI.dots(i, N); UI.free(); ctl.innerHTML = '';
       tr.className = 'train'; tr.innerHTML = `<div class="eng">${ART.pic('engine')}</div>` + n.map((k, j) => UI.coach(j === gap ? '?' : k, j === gap ? 'gap' : '', `data-n="${k}" aria-label="${j === gap ? 'missing number' : k}"`, 'button')).join(''); X.whoosh(); UI.zap(tr, 'come');
       tr.onclick = e => { const c = e.target.closest('.coach'); if (!c) return; UI.zap(c, 'hop'); if (c.classList.contains('gap')) { X.tap(); return; } X.pop(+c.dataset.n); UI.count(+c.dataset.n); };
-      const list = n.map((k, j) => j === gap ? 'hmm' : word(k)).join(', '), q = [`${Cap(list)}. Which number is missing?`, 'कौन सा नंबर गायब है?'];
+      const list = n.map((k, j) => j === gap ? '♪' : word(k)).join(', '), q = [`${Cap(list)}. Which number is missing?`, 'कौन सा नंबर गायब है?'];
       const ok = await UI.quiz(ctl, near(ans, 1, 50, st, n.filter(k => k !== ans)).map((k, j) => ({ ...num(k, j), ok: k === ans })), { max: 200, ready: el => UI.ask(i ? q[0] : `${s.seen.metro ? '' : 'The metro is here! '}${q[0]}`, q[1], el, !s.seen.metro), wrong: t => UI.tell(gap ? `That is ${word(t.n)}. What comes after ${word(ans - st)}?` : `That is ${word(t.n)}. What comes before ${word(ans + st)}?`, gap ? `यह ${hword(t.n)} है। ${hword(ans - st)} के बाद क्या आता है?` : `यह ${hword(t.n)} है। ${hword(ans + st)} से पहले क्या आता है?`) });
       s.seen.metro = 1; L.grade('metro', ok, 6, 5); const g = $('.gap', tr); g.classList.remove('gap'); g.classList.add('full'); $('b', g).textContent = ans; UI.last = null;
       await UI.tell(n.map(word).join(', ') + '!', '', true); X.horn(); UI.tell(i === N - 1 ? 'Well done, metro driver!' : 'Doors are closing. Stand behind the yellow line!', i === N - 1 ? 'शाबाश, मेट्रो ड्राइवर!' : 'दरवाज़े बंद हो रहे हैं। पीली लाइन के पीछे रहो!', true); await UI.wait(500); tr.classList.add('leave'); await UI.wait(1500);
