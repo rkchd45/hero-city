@@ -1,7 +1,7 @@
 /* Number games. Every one grows up to 50 by itself as he gets them right. */
 (function () {
   'use strict';
-  const { $, $$, rnd, pick, shuffle, word, hword, Cap, V, X, UI, L, save } = H, S = H.S;
+  const { $, $$, rnd, pick, shuffle, word, hword, Cap, R: RULE, V, X, UI, L, save } = H, S = H.S;
   const num = (n, i) => ({ html: `<b class="n c${i % 6}">${n}</b>`, lab: String(n), n });
   /* three different answers: the right one and two near ones */
   const near = (n, lo, hi, step = 1, skip = []) => { const a = shuffle([n - step, n + step, n + 2 * step, n - 2 * step, n + 3 * step]).filter(k => k >= lo && k <= hi && !skip.includes(k)).slice(0, 2); return shuffle([n, ...a]); };
@@ -10,25 +10,30 @@
   const R = [[1, 5], [6, 10], [11, 15], [16, 20], [21, 30], [31, 40], [41, 50]];
   const feed = (n, i) => new Promise(res => {
     const big = n > 10, org = !big && i % 2 === 1, it = org ? 'orange' : 'banana', en = org ? 'orange' : 'banana', hi = org ? 'संतरे' : 'केले', cap = big ? Math.min(50, Math.ceil((n + 3) / 10) * 10) : 10;
-    const tens = n / 10 | 0, ones = n % 10, show = (S().run.monkey || 0) < 2; let c = 0, first = true, busy = false;
+    const tens = n / 10 | 0, ones = n % 10, help = RULE.hand(), show = help && (S().run.monkey || 0) < 2, how = (S().seen.monkey || 0) < 4; let c = 0, first = true, busy = false;
     const mini = big ? Array(tens).fill(ART.pic('bunch', 'b10')).join('') + Array(ones).fill(ART.pic('banana')).join('') : Array(n).fill(ART.pic(it)).join('');
     UI.show({ scene: 'park', cls: 'feed', html: `<div class="who"><div class="actor mk">${ART.pic('monkey')}</div><div class="bub want"><b class="n">${n}</b><span class="mini" ${show ? '' : 'hidden'}>${mini}</span></div></div>
       <div class="tree ${big ? 'two' : ''}">${big ? `<button class="tile add" data-k="10" aria-label="ten bananas">${ART.pic('bunch')}<em>10</em></button><button class="tile add" data-k="1" aria-label="one banana">${ART.pic('banana')}<em>1</em></button>` : Array(Math.min(10, n + 3)).fill(0).map(() => `<button class="fruit" aria-label="${en}">${ART.pic(it)}</button>`).join('')}</div>
       <div class="tray">${UI.frames(cap)}</div><button class="big done" aria-label="Done">${ART.pic('thumb')}</button>` });
     UI.dots(i, UI.total); const tree = $('.tree'), tray = $('.tray'), done = $('.done'), cells = $$('i', tray), mk = $('.mk'); UI.fit(tree, 1, big ? 260 : 190); UI.fit(tray, 2.5);
     const nxt = () => c >= n ? done : big ? $(n - c >= 10 ? '[data-k="10"]' : '[data-k="1"]', tree) : $('.fruit:not(.gone)', tree);
-    const put = k => { for (let j = 0; j < k; j++) { const q = cells[c + j]; q.innerHTML = ART.pic(it); q.style.setProperty('--d', j * .03 + 's'); q.className = 'on'; } c += k; X.pop(c); UI.count(c); if (c === n) { UI.last = [`That is ${word(n)}! Tap the thumb.`, `${hword(n)} हो गए! अंगूठे पर टैप करो।`]; UI.zap(done, 'glow'); } else UI.last = goal; UI.hint(nxt()); };
-    const goal = [`The monkey wants ${word(n)} ${en}${n > 1 ? 's' : ''}.${big && show ? ` ${Cap(word(tens))} bunch${tens > 1 ? 'es' : ''} of ten${ones ? `, and ${word(ones)} more` : ''}.` : ''}`, `बंदर को ${hword(n)} ${n > 1 ? hi : org ? 'संतरा' : 'केला'} चाहिए।${big && show ? ` दस के ${hword(tens)} गुच्छे${ones ? `, और ${hword(ones)}` : ''}।` : ''}`];
-    tree.onclick = e => { const b = e.target.closest('button'); if (!b || busy || b.classList.contains('gone')) return; if (big) { const k = +b.dataset.k; if (c + k > cap || (k === 1 && c >= n + 3)) { X.hmm(); UI.zap(b, 'wig'); UI.hint(done); UI.point(done); return; } UI.zap(b, 'press'); put(k); } else { b.classList.add('gone'); put(1); } };
+    const put = k => { for (let j = 0; j < k; j++) { const q = cells[c + j]; q.innerHTML = ART.pic(it); q.style.setProperty('--d', j * .03 + 's'); q.className = 'on'; } c += k; X.pop(c); UI.count(c); if (c === n && help) { UI.last = [`That is ${word(n)}! Tap the thumb.`, `${hword(n)} हो गए! अंगूठे पर टैप करो।`]; UI.zap(done, 'glow'); } else UI.last = goal; UI.hint(nxt()); };
+    const goal = [`The monkey wants ${word(n)} ${en}${n > 1 ? 's' : ''}.${big && show ? ` ${Cap(word(tens))} bunch${tens > 1 ? 'es' : ''} of ten${ones ? `, and ${word(ones)} more` : ''}.` : ''}${how ? ' Then tap the thumb.' : ''}`, `बंदर को ${hword(n)} ${n > 1 ? hi : org ? 'संतरा' : 'केला'} चाहिए।${big && show ? ` दस के ${hword(tens)} गुच्छे${ones ? `, और ${hword(ones)}` : ''}।` : ''}${how ? ' फिर अंगूठा दबाओ।' : ''}`];
+    tree.onclick = e => { const b = e.target.closest('button'); if (!b || busy || b.classList.contains('gone')) return; if (big) { const k = +b.dataset.k; if (c + k > cap || (help && k === 1 && c >= n + 3)) { X.hmm(); UI.zap(b, 'wig'); if (help) { UI.hint(done); UI.point(done); } return; } UI.zap(b, 'press'); put(k); } else { b.classList.add('gone'); put(1); } };
     tray.onclick = e => { const q = e.target.closest('i.on'); if (q && !busy) { UI.zap(q, 'hop'); X.pop(+q.dataset.n); UI.count(+q.dataset.n); } }; // touch and count
     done.onclick = async () => {
       if (busy) return; if (c === n) { UI.lock(); UI.last = null; UI.hint(null); mk.classList.add('munch'); X.good(); cells.forEach((q, j) => { q.style.setProperty('--d', j * (big ? .02 : .09) + 's'); if (j < n) q.classList.add('eaten'); }); L.grade('monkey', first, 6); const y = UI.yes(); await UI.tell(`Yum yum! ${Cap(word(n))} ${en}${n > 1 ? 's' : ''}! ${y[0]}`, y[1], true); await UI.wait(400); return res(); }
-      first = false; X.hmm(); $('.mini').hidden = false;
+      first = false; X.hmm(); if (help) $('.mini').hidden = false;
+      if (!help) { // no hints: he hears what he gave and what was asked, thinks, and counts again
+        UI.last = goal; if (c < n) { UI.think(UI.tell(c ? `You gave ${word(c)}. The monkey wants ${word(n)}. Think again.` : 'The monkey is hungry! Tap the fruit first.', c ? `तुमने ${hword(c)} दिए। बंदर को ${hword(n)} चाहिए। फिर से सोचो।` : 'बंदर भूखा है! पहले फल पर टैप करो।'), nxt()); return; }
+        busy = true; const keepTens = big && c >= tens * 10 ? tens * 10 : 0, was = c; const t = UI.tell(`You gave ${word(was)}. The monkey wants ${word(n)}. Let’s count again.`, `तुमने ${hword(was)} दिए। बंदर को ${hword(n)} चाहिए। चलो फिर से गिनें।`);
+        for (let j = c - 1; j >= keepTens; j--) { await UI.wait(c - keepTens > 6 ? 45 : 150); cells[j].className = ''; cells[j].innerHTML = ''; if (!big) { const g = $$('.fruit.gone', tree); if (g.length) g[g.length - 1].classList.remove('gone'); } } X.back(); c = keepTens; busy = false; UI.think(t, nxt()); return;
+      }
       if (c < n) { UI.tell(c ? `You gave ${word(c)}. The monkey wants ${word(n)}. ${Cap(word(n - c))} more!` : 'The monkey is hungry! Tap the fruit first.', c ? `तुमने ${hword(c)} दिए। बंदर को ${hword(n)} चाहिए। ${hword(n - c)} और!` : 'बंदर भूखा है! पहले फल पर टैप करो।'); UI.hint(nxt()); UI.point(nxt()); return; }
       busy = true; const x = c - n; UI.tell(`That is ${word(c)}. ${Cap(word(x))} too many. They hop back!`, `ये ${hword(c)} हैं। ${hword(x)} ज़्यादा हैं। वे वापस कूद रहे हैं!`);
       for (let j = c - 1; j >= n; j--) { await UI.wait(x > 4 ? 90 : 260); cells[j].className = ''; cells[j].innerHTML = ''; X.back(); if (!big) { const g = $$('.fruit.gone', tree); if (g.length) g[g.length - 1].classList.remove('gone'); } } c = n; busy = false; UI.last = [`Now it is ${word(n)}! Tap the thumb.`, `अब ${hword(n)} हो गए! अंगूठे पर टैप करो।`]; UI.zap(done, 'glow'); UI.hint(done); UI.point(done);
     };
-    UI.ask(goal[0], goal[1], nxt(), !S().seen.monkey); S().seen.monkey = 1;
+    UI.ask(goal[0], goal[1], nxt(), !S().seen.monkey); S().seen.monkey = (+S().seen.monkey || 0) + 1;
   });
   GAMES.monkey = { zone: 'num', pic: 'monkey', bg: '#8fdc85', en: 'Feed the monkey', hi: 'बंदर को खिलाओ', async run() { let prev = 0; UI.total = L.lv('monkey') > 3 ? 3 : 4; for (let i = 0; i < UI.total; i++) { const [a, b] = R[L.lv('monkey')]; let n; do n = rnd(a, b); while (n === prev); prev = n; await feed(n, i); } App.win('monkey'); } };
 
@@ -44,14 +49,14 @@
       const lv = L.lv('cricket'), sc = s.score, left = (Math.floor(sc / 10) + 1) * 10 - sc, runs = Math.min(pick(RUN[lv]), lv > 2 ? 50 - sc : left), tot = sc + runs;
       UI.dots(b, N); stageFree(); sum.innerHTML = `<b>${sc}</b><small>runs</small>`; paint(sc, 0); shot.className = 'shot'; pitch.className = 'pitch';
       ctl.innerHTML = `<button class="big hit" aria-label="Hit the ball">${ART.pic('bat')}</button>`; ctl.className = 'ctl one'; ctl.style = '';
-      UI.ask(b ? 'Next ball! Tap the bat.' : '{papa} is bowling. Tap the bat!', b ? 'अगली गेंद! बल्ले पर टैप करो।' : '{papa} गेंद डाल रहे हैं। बल्ले पर टैप करो!', $('.hit'), !s.seen.cricket); s.seen.cricket = 1;
+      UI.act(b ? 'Next ball! Tap the bat.' : '{papa} is bowling. Tap the bat!', b ? 'अगली गेंद! बल्ले पर टैप करो।' : '{papa} गेंद डाल रहे हैं। बल्ले पर टैप करो!', $('.hit'), !s.seen.cricket); s.seen.cricket = 1;
       await new Promise(r => { $('.hit').onclick = r; }); UI.lock(); UI.last = null; UI.hint(null); V.stop(); pitch.classList.add('go'); X.whoosh(); await UI.wait(820); X.bat(); pitch.classList.add('smash'); shot.innerHTML = `<b>${runs}</b>`; UI.zap(shot, 'pop'); if (runs > 3) X.cheer();
       await UI.tell(runs === 6 ? 'Six! Out of the ground!' : runs === 4 ? 'Four! What a shot!' : `${Cap(word(runs))} run${runs > 1 ? 's' : ''}!`, runs === 6 ? 'छक्का! मैदान के बाहर!' : runs === 4 ? 'चौका! क्या शॉट है!' : `${hword(runs)} रन!`, true);
       sum.innerHTML = `<b>${sc}</b><i>+</i><b class="nw">${runs}</b><i>=</i><b class="q">?</b>`; paint(sc, runs); UI.free();
       const q = sc ? [`${Cap(word(sc))}, and ${word(runs)} more. How many now?`, `${hword(sc)} थे, ${hword(runs)} और आए। अब कितने हैं?`] : ['Count the balls. How many runs?', 'गेंदें गिनो। कितने रन हुए?'];
       let k = 0, live = true; const on = async () => { if (!live) return; const my = ++k; UI.last = q; for (let j = sc + 1; j <= tot; j++) { await UI.wait(j === sc + 1 ? 100 : 760); if (my !== k) return; const c = $(`i[data-n="${j}"]`, balls); if (!c) return; UI.zap(c, 'hop'); X.pop(j); UI.count(j); } };
-      ctl.className = 'ctl'; const p = UI.quiz(ctl, near(tot, 1, 50).map((n, i) => ({ ...num(n, i), ok: n === tot })), { max: 200, ready: el => { UI.ask(q[0], q[1], el); }, wrong: async () => { await UI.tell(sc ? `Let’s count on from ${word(sc)}.` : 'Let’s count together.', sc ? `चलो ${hword(sc)} से आगे गिनें।` : 'चलो साथ में गिनें।'); on(); } });
-      const ok = await p; k++; live = false; L.grade('cricket', ok, 3, 5); s.score = tot; save(); sum.innerHTML = `<b>${sc}</b><i>+</i><b class="nw">${runs}</b><i>=</i><b class="ok">${tot}</b>`;
+      ctl.className = 'ctl'; const p = UI.quiz(ctl, near(tot, 1, 50).map((n, i) => ({ ...num(n, i), ok: n === tot })), { max: 200, ready: el => { UI.ask(q[0], q[1], el); }, wrong: async () => { UI.last = q; if (!RULE.hand()) return UI.tell('Not that one. Count the balls again.', 'यह नहीं। गेंदें फिर से गिनो।'); await UI.tell(sc ? `Let’s count on from ${word(sc)}.` : 'Let’s count together.', sc ? `चलो ${hword(sc)} से आगे गिनें।` : 'चलो साथ में गिनें।'); on(); } });
+      const ok = await p; k++; live = false; L.grade('cricket', ok, 3, 5); s.score = tot; save(); sum.innerHTML = `<b>${sc}</b><i>+</i><b class="nw">${runs}</b><i>=</i><b class="ok">${tot}</b>`; if (!ok && !RULE.hand()) { UI.last = null; await UI.tell(sc ? `Look. ${Cap(word(sc))}, then...` : 'Look. Let’s count.', sc ? `देखो। ${hword(sc)}, फिर...` : 'देखो। चलो गिनें।', true); for (let j = sc + 1; j <= tot; j++) { const c = $(`i[data-n="${j}"]`, balls); UI.zap(c, 'hop'); X.pop(j); await UI.count(j); await UI.wait(120); } } /* the how comes after his answer, not before it */
       if (tot >= 50) { s.fifty++; s.score = 0; save(); UI.party(); X.cheer(); await UI.tell('Fifty! A half-century! Raise your bat, champion!', 'पचास! अर्धशतक! बल्ला उठाओ, चैंपियन!', true); await UI.wait(900); }
       else if (tot % 10 === 0 || Math.floor(tot / 10) > Math.floor(sc / 10)) { shot.innerHTML = ART.pic('trophy'); UI.zap(shot, 'pop'); X.party(); await UI.tell(`${Cap(word(tot))} runs! The crowd is cheering!`, `${hword(tot)} रन! सब तालियाँ बजा रहे हैं!`, true); await UI.wait(300); }
       else { const y = UI.yes(); await UI.tell(`${Cap(word(tot))}! ${y[0]}`, y[1], true); await UI.wait(200); }
@@ -73,18 +78,18 @@
       for (let g = 0; g < plan.length; g++) {
         const leg = plan[g]; box.innerHTML = shuffle(leg).map((n, j) => `<button class="tile ball c${n % 6}" data-n="${n}" aria-label="${n}"><b>${n}</b></button>`).join(''); UI.fit(box, 1, 190); strip();
         const at = () => $(`[data-n="${all[done]}"]`, box), jump = plan.length === 3 && g === 1;
-        const line = () => jump ? [`Big jumps! Count back in tens. Tap ${word(all[done])}.`, `बड़ी छलाँग! दस-दस घटाओ। ${hword(all[done])} पर टैप करो।`] : done ? [`After ${word(all[done - 1])} comes ${word(all[done])}. Tap ${word(all[done])}.`, `${hword(all[done - 1])} के बाद ${hword(all[done])}। ${hword(all[done])} पर टैप करो।`] : [`Count down from ${word(all[0])}! Tap ${word(all[0])}.`, `${hword(all[0])} से उल्टी गिनती! ${hword(all[0])} पर टैप करो।`];
+        const line = () => !RULE.hand() ? done ? [`${Cap(word(all[done - 1]))}. What is ${jump ? 'ten' : 'one'} less?`, `${hword(all[done - 1])}। इससे ${jump ? 'दस' : 'एक'} कम क्या है?`] : [`Count down from ${word(all[0])}! Tap the numbers.`, `${hword(all[0])} से उल्टी गिनती! नंबरों पर टैप करो।`] : jump ? [`Big jumps! Count back in tens. Tap ${word(all[done])}.`, `बड़ी छलाँग! दस-दस घटाओ। ${hword(all[done])} पर टैप करो।`] : done ? [`After ${word(all[done - 1])} comes ${word(all[done])}. Tap ${word(all[done])}.`, `${hword(all[done - 1])} के बाद ${hword(all[done])}। ${hword(all[done])} पर टैप करो।`] : [`Count down from ${word(all[0])}! Tap ${word(all[0])}.`, `${hword(all[0])} से उल्टी गिनती! ${hword(all[0])} पर टैप करो।`];
         const l0 = line(); UI.ask(l0[0], l0[1], at(), !s.seen.rocket); s.seen.rocket = 1;
         await new Promise(r => { box.onclick = async e => {
           const b = e.target.closest('.tile'); if (!b || b.classList.contains('off')) return; const n = +b.dataset.n;
-          if (n !== all[done]) { miss++; X.hmm(); UI.zap(b, 'wig'); UI.tell(`That is ${word(n)}. ${done ? `What comes after ${word(all[done - 1])}? ` : ''}Find ${word(all[done])}.`, `यह ${hword(n)} है। ${hword(all[done])} ढूँढो।`); if (miss % 2 === 0) UI.point(at()); return; }
+          if (n !== all[done]) { miss++; X.hmm(); UI.zap(b, 'wig'); if (!RULE.hand()) { UI.think(UI.tell(done ? `That is ${word(n)}. What is ${jump ? 'ten' : 'one'} less than ${word(all[done - 1])}?` : `That is ${word(n)}. We start from ${word(all[0])}.`, done ? `यह ${hword(n)} है। ${hword(all[done - 1])} से ${jump ? 'दस' : 'एक'} कम क्या है?` : `यह ${hword(n)} है। हम ${hword(all[0])} से शुरू करते हैं।`), at()); return; } UI.tell(`That is ${word(n)}. ${done ? `What comes after ${word(all[done - 1])}? ` : ''}Find ${word(all[done])}.`, `यह ${hword(n)} है। ${hword(all[done])} ढूँढो।`); if (miss % 2 === 0) UI.point(at()); return; }
           b.classList.add('off'); done++; X.pop(24 - done); UI.zap(ship, 'shake'); tank.style.height = done / all.length * 100 + '%'; strip();
           if (done === all.length || !leg.includes(all[done])) { box.onclick = null; await UI.count(n); if (b.isConnected) r(); return; }
-          const l = line(); UI.last = l; UI.cap(l[0], l[1]); UI.hint(at()); UI.count(n).then(v => { if (v && lv < 1 && b.isConnected) V.speak(word(all[done]) + '?', 'en', 1.1); });
+          const l = line(); UI.last = l; UI.cap(l[0], l[1]); UI.hint(at()); UI.count(n).then(v => { if (v && lv < 1 && RULE.hand() && b.isConnected) V.speak(word(all[done]) + '?', 'en', 1.1); });
         }; });
       }
       seq.innerHTML = '<b class="q">0</b>'; box.className = 'nums one'; box.style = ''; box.innerHTML = `<button class="big red" aria-label="Blast off">${ART.pic('rocket')}</button>`;
-      UI.ask('Zero! Press the red button!', 'शून्य! लाल बटन दबाओ!', $('.red'), true); await new Promise(r => { $('.red').onclick = r; });
+      UI.act('Zero! Press the red button!', 'शून्य! लाल बटन दबाओ!', $('.red'), true); await new Promise(r => { $('.red').onclick = r; });
       UI.lock(); UI.last = null; UI.hint(null); X.rocket(); $('.pad').classList.add('fly'); L.grade('rocket', miss < 3, 5, lv ? 2 : 3); UI.cap('Blast off!', 'उड़ चला!'); V.say('Blast off!', 'उड़ चला!'); await UI.wait(2700);
     }
     App.win('rocket');

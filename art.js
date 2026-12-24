@@ -161,27 +161,6 @@
   };
   Object.keys(PEOPLE).forEach(k => { P[k] = person(PEOPLE[k]); });
 
-  /* the boy's own superhero */
-  const SUIT = ['#2f6fe0', '#ef3b4c', '#46b563', '#a56be0', '#ff9d1f', '#17a2a8'], CAPE = ['#ffc02e', '#ef3b4c', '#2f8fe8', '#46b563', '#ff6fa5', '#7f45bd'];
-  const dark = { '#2f6fe0': '#2358b8', '#ef3b4c': '#c9263b', '#46b563': '#2f9e4f', '#a56be0': '#7f45bd', '#ff9d1f': '#e07a0a', '#17a2a8': '#0f7f85', '#ffc02e': '#e59a0c', '#2f8fe8': '#2570c4', '#ff6fa5': '#e04c86', '#7f45bd': '#64319c' };
-  const SIGN = [
-    p('M60 78l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z', '#fff'),
-    p('M64 76L50 94h8l-4 12 16-18h-8z', '#fff'),
-    p('M66 78a13 13 0 1 0 6 20 11 11 0 0 1-6-20z', '#fff'),
-    c(60, 91, 7, '#fff') + l('M60 78v3M60 101v3M47 91h3M70 91h3M51 82l2 2M69 82l-2 2M51 100l2-2M69 100l-2-2', '#fff', 3),
-    p('M60 76c2 8 10 11 10 19a10 10 0 0 1-20 0c0-5 3-7 5-10 1 3 3 4 4 4 1-4-1-8 1-13z', '#fff'),
-    c(60, 95, 7, '#fff') + c(50, 87, 3.400, '#fff') + c(56, 82, 3.600, '#fff') + c(64, 82, 3.600, '#fff') + c(70, 87, 3.400, '#fff')
-  ];
-  function hero(o, pose = 'stand') {
-    const s = SUIT[o.suit % 6], sd = dark[s], a = CAPE[o.cape % 6], ad = dark[a], m = [K, '#ef3b4c', '#2f8fe8', '#46b563', '#ffc02e', '#7f45bd'][o.mask % 6], sk = '#d9986a', kd = '#c07f51';
-    const arm = pose === 'fly' ? l('M42 82L20 58', s, 13) + c(18, 56, 8, a) + l('M78 82l22-24', sd, 13) + c(102, 56, 8, a) : l('M42 82L24 102l14 8', s, 13) + c(39, 111, 8, a) + l('M78 82l18 20-14 8', sd, 13) + c(81, 111, 8, a);
-    return p('M38 70C22 100 14 128 6 146c22 8 40 2 54-6 14 8 32 14 54 6-8-18-16-46-32-76z', a) + p('M82 70c16 30 24 58 32 76-22 8-40 2-54-6 20-14 26-40 22-70z', ad) +
-      l('M50 118v26M70 118v26', sd, 15) + p('M40 140h18v14H36c-2-8 0-14 4-14zM62 140h18c4 0 6 6 4 14H62z', a) + p('M36 86c0-14 10-20 24-20s24 6 24 20l-4 40H40z', s) + p('M84 86l-4 40H62c10-16 12-40 4-59 12 2 18 8 18 19z', sd) + arm +
-      r(39, 114, 42, 9, 4, a) + r(55, 112, 11, 13, 3, '#fff') + SIGN[o.sign % 6] + r(52, 58, 16, 14, 6, kd) + p('M42 66c10 9 26 9 36 0l3 7c-12 10-30 10-42 0z', a) +
-      c(33, 40, 6, kd) + c(87, 40, 6, sk) + e(60, 38, 28, 29, sk) + p('M88 38c0 16-12 29-28 29-7 0-13-2-18-6 20 2 38-10 40-38 4 4 6 9 6 15z', kd) + p('M31 36C26 10 42 0 60 0c22 0 34 14 28 36-3-8-6-12-9-14-16 4-30 0-37-7-4 6-9 12-11 21z', '#2b1a1e') +
-      p('M31 36c8-7 20-7 29 0 9-7 21-7 29 0 1 9-4 14-13 14-7 0-12-4-16-9-4 5-9 9-16 9-9 0-14-5-13-14z', m) + e(46, 40, 6.500, 6, '#fff') + e(74, 40, 6.500, 6, '#fff') + eye(47, 41, 3.800) + eye(73, 41, 3.800) + p('M49 54c6 8 16 8 22 0z', '#a3253a') + p('M51 55h18l-1 2H52z', '#fff');
-  }
-
   /* full figures for cricket */
   const bowler = p('M50 58h34l6 46H44z', '#2f6fe0') + p('M72 58h12l6 46H68c6-14 7-30 4-46z', '#2358b8') + l('M56 104l-8 40M78 104l12 38', '#fff', 14) + l('M48 146h-12M90 144h12', K, 9) + `<g class="arm">${l('M80 64L104 36l-6-26', '#2358b8', 11) + c(98, 8, 7, '#d9986a')}</g>` + l('M54 64L32 84', '#2f6fe0', 11) + c(30, 86, 7, '#d9986a') + `<svg x="34" y="-2" width="66" height="66" viewBox="0 0 100 100">${person(PEOPLE.papa).replace(/<path d="M8 101[^>]*>/, '').replace(/<path d="M92 101[^>]*>/, '')}</svg>`;
 
@@ -196,10 +175,9 @@
 
   const wrap = (s, vb, cls, lab) => `<svg class="pic ${cls || ''}" viewBox="${vb}" ${lab ? `role="img" aria-label="${lab}"` : 'aria-hidden="true"'}>${s}</svg>`;
   const ART = {
-    P, SUIT, CAPE, has: n => !!P[n],
+    P, wrap, k: { K, c, e, r, p, l, eye, smile, wheel }, has: n => !!P[n],
     pic: (n, cls) => wrap(P[n] || '', '0 0 100 100', cls),
     inner: n => P[n] || '',
-    hero: (o, pose, cls) => wrap(hero(o, pose), '-2 -4 124 164', cls),
     bowler: cls => wrap(bowler, '10 -8 110 164', cls),
     nested: (n, x, y, s) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${P[n] || ''}</svg>`
   };
