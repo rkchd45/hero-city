@@ -32,7 +32,8 @@
 <script src="extras.js"></script>
 <script src="app.js"></script>
 <script>
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* keeps the game on the phone; when a newer version has arrived and he is still on the first screen, show it at once */
+if ('serviceWorker' in navigator) { let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && document.querySelector('#stage.start')) location.reload(); had = true; }); addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
 if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
 </script>
 </body>
