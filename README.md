@@ -22,7 +22,7 @@ A small learning game for young children: counting to 50, English letters and fi
 
 ## Voices and letter shapes
 
-- English lines: the SPICOR voice from the Indian Institute of Science, Bangalore ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- English lines: the voice Jenny (Dioco), from the [Jenny TTS dataset](https://github.com/dioco-group/jenny-tts-dataset).
 - Hindi lines: the Priyamvada voice ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Free for non-commercial use, so the recordings may not be sold.
 - Both were spoken with [Piper](https://github.com/OHF-Voice/piper1-gpl) and changed only in speed and loudness.
 - Hindi letter shapes: [Poppins](https://github.com/itfoundry/Poppins) by Indian Type Foundry (SIL Open Font License 1.1).

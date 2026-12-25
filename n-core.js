@@ -62,7 +62,7 @@
   V.stop = () => { V.tok++; if (V.src) { try { V.src.stop(); } catch (e) { /* already over */ } V.src = null; } if (synth) try { if (synth.speaking || synth.pending) { synth.cancel(); V.cut = Date.now(); } } catch (e) { /* ignore */ } };
   V.parts = t => { const a = []; String(t).split(/(♪)/).forEach(x => { if (x === '♪') a.push(x); else (x.match(/[^.!?।…:]+[.!?।…:]*/g) || []).forEach(y => { y = y.replace(/^[\s,]+/, '').trim(); if (/[A-Za-z0-9\u0900-\u097F]/.test(y)) a.push(y); }); }); return a; };
   /* ---------- the recorded voice: one clear voice, the same on every phone. voice.js says where each line sits inside the sound files ---------- */
-  const VO3 = window.VOICE || null, got = {}, wait4 = {}, REC = { miss: {}, used: 0 }, bufs = new Map();
+  const VO3 = window.VOICE || null, got = {}, wait4 = {}, REC = { miss: {}, gone: {}, used: 0 }, bufs = new Map();
   /* how a line is looked up: small letters, plain quotes, no comma or full stop at the end. A question mark or an exclamation mark changes the tune, so those stay */
   const lkey = t => String(t).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”"]/g, '').replace(/[–—]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s,.\-]+|[\s,.।:;…\-]+$/g, '');
   const has = (l, t) => { const a = VO3[l], k = lkey(t); if (!k) return []; return a[k] ? [a[k]] : /[!?]$/.test(k) && a[lkey(k.replace(/[!?]+$/, ''))] ? [a[lkey(k.replace(/[!?]+$/, ''))]] : null; };
@@ -71,9 +71,9 @@
     if (!VO3 || !VO3[l]) return null; const a = has(l, t); if (a) return a; const w = String(t).trim().split(/\s+/), n = w.length; if (n < 2 || n > 24) return null; const best = Array(n + 1).fill(null); best[0] = [];
     for (let i = 0; i < n; i++) { if (!best[i] || best[i].length > 4) continue; for (let j = n; j > i; j--) { if (best[j] && best[j].length <= best[i].length + 1) continue; const q = has(l, w.slice(i, j).join(' ')); if (q && q.length) best[j] = [...best[i], ...q]; } } return best[n];
   };
-  const pack = i => got[i] ? Promise.resolve(got[i]) : wait4[i] || (wait4[i] = fetch(VO3.dir + VO3.packs[i]).then(r => { if (!r.ok) throw new Error('no sound file'); return r.arrayBuffer(); }).then(b => { got[i] = b; delete wait4[i]; return b; }, e => { delete wait4[i]; throw e; }));
+  const pack = i => got[i] ? Promise.resolve(got[i]) : wait4[i] || (wait4[i] = fetch(VO3.dir + VO3.packs[i]).then(r => { if (r.status === 404) REC.gone[i] = 1; if (!r.ok) throw new Error('no sound file'); return r.arrayBuffer(); }).then(b => { got[i] = b; delete wait4[i]; return b; }, e => { delete wait4[i]; throw e; }));
   /* bring the sound files in one by one, quietly, while he plays */
-  REC.load = async () => { if (!VO3 || REC.on) return; REC.on = true; for (let i = 0; i < VO3.packs.length; i++) for (let j = 0; j < 3; j++) try { await pack(i); break; } catch (e) { await nap(1500 * (j + 1)); } REC.all = Object.keys(got).length === VO3.packs.length; REC.on = false; };
+  REC.load = async () => { if (!VO3 || REC.on) return; REC.on = true; for (let i = 0; i < VO3.packs.length; i++) for (let j = 0; j < 3 && !REC.gone[i]; j++) try { await pack(i); break; } catch (e) { await nap(1500 * (j + 1)); } REC.all = Object.keys(got).length === VO3.packs.length; REC.on = false; };
   const decode = b => new Promise((y, n) => { const q = ac.decodeAudioData(b, y, n); if (q && q.catch) q.catch(n); });
   /* slower or faster without changing how high the voice is: short overlapping slices, each placed where it fits best */
   const stretch = (b, rate) => {
@@ -83,8 +83,8 @@
   };
   /* one line out of a sound file. If the file is still on its way, only this line's few kilobytes are fetched */
   const bytes = async (i, a, n) => {
-    if (got[i]) return got[i].slice(a, a + n); if (REC.whole) return (await pack(i)).slice(a, a + n);
-    const r = await fetch(VO3.dir + VO3.packs[i], { headers: { Range: `bytes=${a}-${a + n - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === n) return b; } else if (r.status === 200) { REC.whole = true; const b = await r.arrayBuffer(); got[i] = b; return b.slice(a, a + n); } REC.whole = true; return (await pack(i)).slice(a, a + n);
+    if (got[i]) return got[i].slice(a, a + n); if (REC.gone[i]) throw new Error('not here yet'); if (REC.whole) return (await pack(i)).slice(a, a + n);
+    const r = await fetch(VO3.dir + VO3.packs[i], { headers: { Range: `bytes=${a}-${a + n - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === n) return b; } else if (r.status === 200) { REC.whole = true; const b = await r.arrayBuffer(); got[i] = b; return b.slice(a, a + n); } if (r.status === 404) { REC.gone[i] = 1; throw new Error('not here yet'); } REC.whole = true; return (await pack(i)).slice(a, a + n);
   };
   const clip = async ([i, a, n]) => { const id = i + ':' + a; if (bufs.has(id)) return bufs.get(id); const b = await decode(await bytes(i, a, n)); bufs.set(id, b); if (bufs.size > 90) bufs.delete(bufs.keys().next().value); return b; };
   const PITCH = { bird: 1.12, kid: 1.08, m: .9 }, RATE = [.8, .94, 1.08];
