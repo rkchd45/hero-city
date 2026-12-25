@@ -87,7 +87,7 @@
     const r = await fetch(VO3.dir + VO3.packs[i], { headers: { Range: `bytes=${a}-${a + n - 1}` } }); if (r.status === 206) { const b = await r.arrayBuffer(); if (b.byteLength === n) return b; } else if (r.status === 200) { REC.whole = true; const b = await r.arrayBuffer(); got[i] = b; return b.slice(a, a + n); } if (r.status === 404) { REC.gone[i] = 1; throw new Error('not here yet'); } REC.whole = true; return (await pack(i)).slice(a, a + n);
   };
   const clip = async ([i, a, n]) => { const id = i + ':' + a; if (bufs.has(id)) return bufs.get(id); const b = await decode(await bytes(i, a, n)); bufs.set(id, b); if (bufs.size > 90) bufs.delete(bufs.keys().next().value); return b; };
-  const PITCH = { bird: 1.12, kid: 1.08, m: .9 }, RATE = [.8, .94, 1.08];
+  const PITCH = { bird: 1.12, kid: 1.08, m: .9 }, RATE = [.84, 1, 1.15];
   const play = (b, p, my) => new Promise(res => { const s = ac.createBufferSource(); let done = false; const end = () => { if (!done) { done = true; clearTimeout(tm); if (V.src === s) V.src = null; res(); } }, tm = setTimeout(end, b.duration / p * 1000 + 500); if (my !== V.tok) return end(); s.buffer = b; s.playbackRate.value = p; s.connect(ac.destination); s.onended = end; V.src = s; s.start(); });
   /* says one phrase from the recordings. False: not recorded, or the sound file is not here yet, so the phone's own voice says it */
   const recorded = async (t, l, k, who, my) => {

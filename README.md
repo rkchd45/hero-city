@@ -16,13 +16,11 @@ A small learning game for young children: counting to 50, English letters and fi
 | `n-data.js`, `n-hindi.js`, `n-brain.js` | words and lessons, Hindi letters, brain games |
 | `n-themes.js`, `n-pics3.js`, `n-letters3.js` | themes, pictures, the shapes of the Hindi letters |
 | `n-core.js`, `n-speak.js` | saving, voice, sounds, thinking time; listening to his words |
-| `n-voice.js` and `n-v*.mp3` | the recorded voice: where each line sits, and the sound |
+| `n-voice.js` and `n-k*.mp3` | the recorded voice: where each line sits, and the sound |
 | `art.js`, `pictures.js`, `heroes.js`, `mithu.js` | pictures, the six heroes and Mithu's stories, used by both games |
 | all other files | the old game, unchanged |
 
 ## Voices and letter shapes
 
-- English lines: the voice Jenny (Dioco), from the [Jenny TTS dataset](https://github.com/dioco-group/jenny-tts-dataset).
-- Hindi lines: the Priyamvada voice ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Free for non-commercial use, so the recordings may not be sold.
-- Both were spoken with [Piper](https://github.com/OHF-Voice/piper1-gpl) and changed only in speed and loudness.
+- All lines were spoken with [Kokoro](https://github.com/hexgrad/kokoro), an open speech model (Apache License 2.0): the voice af_heart for English and hf_alpha for Hindi. It is not a real person's recording.
 - Hindi letter shapes: [Poppins](https://github.com/itfoundry/Poppins) by Indian Type Foundry (SIL Open Font License 1.1).
