@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Hero City</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Hero City: a small learning game for young children. Counting to 50, letters, first words, spoken English and good manners. No ads, no login.">
+<meta name="description" content="Hero City: a small learning game for young children. Counting to 50, English letters, all Hindi letters, brain games, rangoli, spoken English and good manners. No ads, no login.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -14,27 +14,32 @@
 <meta name="apple-mobile-web-app-title" content="Hero City">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#5d64d8">
-<link rel="stylesheet" href="game.css">
 </head>
-<body>
+<body style="margin:0;background:#5d64d8">
 <main id="app" aria-label="Hero City learning game"></main>
 <noscript>Hero City needs JavaScript to run.</noscript>
-<script src="art.js"></script>
-<script src="heroes.js"></script>
-<script src="pictures.js"></script>
-<script src="core.js"></script>
-<script src="data.js"></script>
-<script src="mithu.js"></script>
-<script src="speak.js"></script>
-<script src="maths.js"></script>
-<script src="reading.js"></script>
-<script src="talk.js"></script>
-<script src="extras.js"></script>
-<script src="app.js"></script>
+<script>
+/* Two games live side by side: the new one, and the one before it. Papa switches in his corner, and the choice is kept on this device.
+   To take a new version back for everybody, change NEWEST to 'old'. */
+(function () {
+  var NEWEST = 'new', SETS = {
+    new: { css: ['n-game.css'], js: ['art.js', 'heroes.js', 'pictures.js', 'n-letters3.js', 'n-pics3.js', 'n-names3.js', 'n-voice.js', 'n-core.js', 'n-themes.js', 'n-data.js', 'mithu.js', 'n-speak.js', 'n-maths.js', 'n-reading.js', 'n-hindi.js', 'n-brain.js', 'n-talk.js', 'n-extras.js', 'n-app.js'] },
+    old: { css: ['game.css'], js: ['art.js', 'heroes.js', 'pictures.js', 'core.js', 'data.js', 'mithu.js', 'speak.js', 'maths.js', 'reading.js', 'talk.js', 'extras.js', 'app.js', 'n-back.js'] }
+  }, pick = NEWEST;
+  try { var v = localStorage.getItem('herocity1.ver'); if (v === '2') pick = 'old'; else if (v === '3') pick = 'new'; } catch (e) { /* no storage: the newest one */ }
+  if (pick === 'old') try { /* today's path of the new game has games the old one does not know */
+    var s = JSON.parse(localStorage.getItem('herocity1') || 'null'), known = 'monkey cricket rocket metro sound wall words find egg kheer train friends shop mann'.split(' ');
+    if (s && s.path && (s.path.ids.length !== 5 || s.path.ids.some(function (id) { return known.indexOf(id) < 0; }))) { s.path = null; localStorage.setItem('herocity1', JSON.stringify(s)); }
+  } catch (e) { /* ignore */ }
+  window.HERO_VERSION = pick;
+  SETS[pick].css.forEach(function (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f; document.head.appendChild(l); });
+  SETS[pick].js.forEach(function (f) { var s = document.createElement('script'); s.src = f; s.async = false; document.body.appendChild(s); });
+})();
+</script>
 <script>
 /* keeps the game on the phone; when a newer version has arrived and he is still on the first screen, show it at once */
-if ('serviceWorker' in navigator) { let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && document.querySelector('#stage.start')) location.reload(); had = true; }); addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
-if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => {}), { once: true });
+if ('serviceWorker' in navigator) { let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && document.querySelector('#stage.start')) location.reload(); had = true; }); navigator.serviceWorker.register('sw.js').catch(() => { }); }
+if (navigator.storage && navigator.storage.persist) addEventListener('click', () => navigator.storage.persist().catch(() => { }), { once: true });
 </script>
 </body>
 </html>
